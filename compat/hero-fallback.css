@@ -1,0 +1,26 @@
+/* PNG fallback presentation. Supported WebGL keeps its original rendering;
+   only the hero's bottom-edge seam handling below also applies to it. */
+.hero-glass-png{display:none;position:absolute;inset:0;pointer-events:none}
+.hero-glass-png>img{display:block;width:100%;height:100%;object-fit:cover}
+.fractal-glass[data-png-fallback=ready]>.hero-glass-png{display:block}
+.fractal-glass[data-png-fallback]>.fractal-glass-canvas{display:none}
+.fractal-glass[data-png-fallback=loading]>.fractal-glass-image,
+.fractal-glass[data-png-fallback=error]>.fractal-glass-image{opacity:1;animation:none}
+.fractal-glass[data-png-fallback]{cursor:default;touch-action:auto}
+/* The hero ends on a fractional pixel at most widths. Its anti-aliased bottom
+   row then mixes in the light layers behind it (#dbe0e5 glass background, the
+   white hero frame and the white timeline), showing as a thin light line under
+   the hero. Once the hero graphic is settled (PNG ready, or live WebGL with its
+   image loaded), make those layers dark and lay one unclipped dark strip across
+   the boundary, so that row blends only the graphic and the dark section below.
+   Layout is unchanged. */
+.fractal-glass[data-png-fallback=ready],
+:has(>.fractal-glass[data-png-fallback=ready]){background:#221a32}
+/* WebGL: the hidden layers stay as they were during the original 0.8s
+   entrance fade (its grey placeholder is unchanged); they turn dark only after
+   the canvas is fully opaque, so the change itself is never visible. */
+.fractal-glass[data-renderer=webgl][data-image-ready=true],
+:has(>.fractal-glass[data-renderer=webgl][data-image-ready=true]){background:#221a32;transition:background-color 0s linear 1s}
+section:has(>.hero-frame .fractal-glass:is([data-png-fallback=ready],[data-renderer=webgl][data-image-ready=true])){position:relative;overflow-clip-margin:2px}
+section:has(>.hero-frame .fractal-glass:is([data-png-fallback=ready],[data-renderer=webgl][data-image-ready=true]))::before{content:'';position:absolute;left:0;right:0;bottom:-2px;height:4px;background:#221a32;pointer-events:none}
+.hero-glass-notice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
